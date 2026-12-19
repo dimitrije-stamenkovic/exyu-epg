@@ -67,9 +67,12 @@ COUNTRY_ALIASES = {
     "HR": "HR", "CRO": "HR",
     "BA": "BA", "BH": "BA", "BIH": "BA",
     "MO": "ME", "MNG": "ME", "CG": "ME", "MNE": "ME", "ME": "ME",
-    "MK": "MK", "MKD": "MK",
-    "SI": "SI", "SLO": "SI",
+    "MK": "MK", "MKD": "MK", "MAK": "MK",
+    "SI": "SI", "SLO": "SI", "SLOV": "SI",
 }
+# Playlist prefixes that name a category, not a country: "|EXYU| PINK 2",
+# "|SP| ARENA SPORT 1 HR", "EXYU - ZONE+ ...", "Travel Channel DOC"
+CATEGORY_TAGS = {"EX", "EXYU", "SP", "DOC"}
 
 # Spellings that differ between playlist and guides, applied before matching
 # (before [tags] are removed, so tags can be part of a pattern)
@@ -78,9 +81,30 @@ NAME_ALIASES = [
     # "ARENA [PLUS] 1", "ARENA SPORT [PLUS] 1", "ARENA SPORT 1 [PLUS]"
     (r"\bARENA(?:\s+SPORT)?\s*\[PLUS\]\s*(\d+)", r"ARENA PREMIUM \1"),
     (r"\bARENA\s+SPORT\s+(\d+)\s*\[PLUS\]", r"ARENA PREMIUM \1"),
+    # "Arena Sport 1 Premium RS", "Arena Sport Premium 1 HD BA"
+    (r"\bARENA\s+SPORT\s+(\d+)\s+PREMIUM\b", r"ARENA PREMIUM \1"),
+    (r"\bARENA\s*SPORTS?\s+PREMIUM\b", "ARENA PREMIUM"),
+    (r"\bARENA\s*SPORTS\b", "ARENA SPORT"),
     (r"\bSPORT\s*KLUB\b", "SK"),
     (r"\bNICK(ELODEON)?\s+(JR|JUNIOR)\b", "NICKJR"),
-    (r"\bAND\b", "&"),
+    # "&" and AND are dropped: "Crime & Investigation" = "Crime Investigation"
+    (r"\bAND\b|&", " "),
+    (r"\bMISTERY\b", "MYSTERY"),
+    (r"\bHOROR\b", "HORROR"),
+    (r"\bPNK\b", "PINK"),
+    (r"\bEXPLORER\b", "EXPLORE"),
+    (r"\bPRAVA\b", "PRVA"),
+    (r"\bH2\b", "HISTORY 2"),
+    (r"\b(DISCOVERY\s+)?IDX\b", "ID XTRA"),
+    (r"\bDISCOVERY\s+ID\b", "ID"),
+    (r"\bDOKU\s*BOX\b", "DOCUBOX"),
+    (r"\bFOX\s+(CRIME|LIFE|MOVIES)\b", r"STAR \1"),  # renamed in 2023
+    (r"\b(AXN|HBO)\s+ADRIA\b", r"\1"),
+    (r"\bCOMEDY\s*(&|AND)?\s*FAMILY\b", "COMEDY"),
+    (r"\bSLOV?\s*([123])\b", r"SLO \1"),  # TV Slovenija 1-3
+    (r"\bRTCG\s*(\d)\b", r"TVCG \1"),
+    (r"\bRTV\s+VOJVODINA\s*(\d)\b", r"RTV \1"),
+    (r"\bPINK\s+(HA\s*HA|LOL)\b", r"\1"),  # guides list them as "HA HA", "LOL"
     (r"\bNATIONAL\s+GEO(GRAPHIC)?\b", "NAT GEO"),
     (r"\bHBO\s+1\b", "HBO"),
     (r"\+", " PLUS "),
@@ -89,7 +113,7 @@ NAME_ALIASES = [
 # Words that only describe quality/packaging and never tell channels apart
 NOISE_WORDS = {
     "HD", "FHD", "UHD", "SD", "HEVC", "H265", "720P", "1080P", "RAW",
-    "VIP", "EXTRA", "BACKUP", "TV", "TELEVIZIJA", "CHANNEL", "KANAL",
+    "VIP", "EXTRA", "BACKUP", "TV", "TELEVIZIJA", "CHANNEL", "KANAL", "4K",
 }
 
 
@@ -106,13 +130,22 @@ def channel_key(name):
     'RS: RTS 1 [EXTRA]  [1080p]' -> ('RTS1', 'RS')
     'RTS 1 HD (RS)'              -> ('RTS1', 'RS')
     'BA: N1 BH [720p]'           -> ('N1', 'BA')
+    '|SRB| RTS 1 ᵁᴴᴰ'            -> ('RTS1', 'RS')
+    'ME| Arena Sport 1 FHD'      -> ('ARENASPORT1', 'ME')
+    'Pink Film HD RS'            -> ('PINKFILM', 'RS')
     """
     text = fold(name)
     country = None
 
-    prefix = re.match(r"\s*([A-Z]{2,5})\s*:", text)
+    # "RS: X", "|SRB| X", "ME| X", "BIH ▎X", "EXYU - X"
+    prefix = re.match(r"\s*\|?\s*([A-Z]{2,5})\s*(:|\||▎|-\s)", text)
+    if prefix and prefix.group(2) != ":" and not (
+            prefix.group(1) in COUNTRY_ALIASES or prefix.group(1) in CATEGORY_TAGS):
+        prefix = None
     if prefix:
-        country = COUNTRY_ALIASES.get(prefix.group(1), prefix.group(1))
+        tag = prefix.group(1)
+        if tag not in CATEGORY_TAGS:
+            country = COUNTRY_ALIASES.get(tag, tag)
         text = text[prefix.end():]
 
     for hint in re.findall(r"\(([^)]*)\)", text):
@@ -121,9 +154,9 @@ def channel_key(name):
         text = re.sub(pattern, replacement, text)
     text = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", text)
 
-    words = [w for w in re.findall(r"[A-Z0-9&]+", text) if w not in NOISE_WORDS]
-    while words and words[-1] in COUNTRY_ALIASES:
-        country = COUNTRY_ALIASES[words.pop()]
+    words = [w for w in re.findall(r"[A-Z0-9]+", text) if w not in NOISE_WORDS]
+    while words and (words[-1] in COUNTRY_ALIASES or words[-1] in CATEGORY_TAGS):
+        country = COUNTRY_ALIASES.get(words.pop(), country)
     return "".join(words), country
 
 
@@ -241,16 +274,45 @@ def load_overrides():
     return overrides
 
 
+def fallback_keys(key):
+    """Looser forms of a key, tried when the exact key has no guide:
+    'RTVKRALJEVO' -> 'KRALJEVO' ("RTV Kraljevo" = "TV Kraljevo"),
+    'TV5UZICE' -> '5UZICE', 'PINKFOLK1' -> 'PINKFOLK'."""
+    keys = []
+    for prefix in ("RTV", "TV"):
+        if key.startswith(prefix) and len(key) > len(prefix) + 2:
+            keys.append(key[len(prefix):])
+    if re.search(r"[A-Z]1$", key):
+        keys.append(key[:-1])
+    return keys
+
+
 def build_index(sources):
-    """channel key -> list of source channel ids."""
-    index = defaultdict(list)
+    """channel key -> list of source channel ids, plus an index of the
+    fallback keys of guide names."""
+    index, loose = defaultdict(list), defaultdict(list)
     for channel_id, channel in sources.items():
         names = [d.text or "" for d in channel["element"].findall("display-name")]
         keys = {channel_key(n) for n in names}
         for key, country in keys:
             if key:
                 index[key].append((channel_id, country or channel["source"]))
-    return index
+                for alt in fallback_keys(key):
+                    loose[alt].append((channel_id, country or channel["source"]))
+    return index, loose
+
+
+def find_candidates(key, index, loose):
+    """Guide channels for a playlist key: exact match first, then fallbacks."""
+    if len(key) <= 1:
+        return []
+    for alt in [key] + fallback_keys(key):
+        if index.get(alt):
+            return index[alt]
+    for alt in [key] + fallback_keys(key):
+        if loose.get(alt):
+            return loose[alt]
+    return []
 
 
 def pick(candidates, country, sources):
@@ -259,6 +321,9 @@ def pick(candidates, country, sources):
     mts.rs comes first. It only covers about a day and a half, so a matching
     epgshare channel (filler) supplies the days after it. Without mts, the
     epgshare channel for the playlist's country with the fullest guide wins.
+    mts is a Serbian guide: a Croatian or Bosnian playlist channel takes the
+    guide for its own country when there is one ("Arena Sport 1 HR" shows a
+    different programme than Arena Sport 1 in Serbia).
     """
     def score(candidate):
         channel_id, channel_country = candidate
@@ -272,15 +337,17 @@ def pick(candidates, country, sources):
     candidates = [c for c in candidates if sources[c[0]]["programmes"]]
     mts = [c for c in candidates if sources[c[0]]["provider"] == MTS_PROVIDER]
     others = [c for c in candidates if sources[c[0]]["provider"] != MTS_PROVIDER]
-    best_other = max(others, key=score)[0] if others else None
-    if mts:
+    best = max(others, key=score) if others else None
+    best_other = best[0] if best else None
+    own_country = best and country not in (None, "RS") and best[1] == country
+    if mts and not own_country:
         return max(mts, key=score)[0], best_other
     return best_other, None
 
 
 def match_channels(playlist, sources, overrides):
     """Return ({source id: [playlist entries]}, {source id: filler id}, [unmatched names])."""
-    index = build_index(sources)
+    index, loose = build_index(sources)
     matched = defaultdict(list)
     fillers = {}
     unmatched = []
@@ -289,8 +356,9 @@ def match_channels(playlist, sources, overrides):
         target, filler = overrides.get((key, country)), None
         if target == "-":
             continue
-        if target is None and len(key) > 1 and key in index:
-            target, filler = pick(index[key], country, sources)
+        candidates = find_candidates(key, index, loose) if target is None else []
+        if candidates:
+            target, filler = pick(candidates, country, sources)
         if target in sources:
             matched[target].append((name, tvg_id))
             if filler:

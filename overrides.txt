@@ -4,65 +4,69 @@
 #                                                 or the epgshare01 .txt lists)
 #   playlist channel name = -                    (never match this channel)
 #
-# Names are compared like the automatic matcher does: [tags], HD/TV/EXTRA
-# etc. are ignored, but the country prefix must match, so "BA: BHT" covers
-# "BA: BHT [1080p]" and "BA: BHT [EXTRA]  [1080p]" but not "RS: BHT".
+# Names are compared like the automatic matcher does: HD/FHD/ᴴᴰ, TV, [tags]
+# etc. are ignored, but the country must match. The country comes from the
+# prefix ("|SRB| ", "|CRO| ", "ME| ") or the last word ("Pink Film HD RS"),
+# so "|SRB| GRAND 2 TV" also covers "Grand 2 RS" but not "|CRO| GRAND 2".
+# Names without a country ("|EXYU| ...", "... DOC") need a line of their own.
 
 # Serbia
-RS: NOVI PAZAR = RTV.Novi.Pazar.rs
-RS: ARENA 1X2 = Arena.Sport.1x2..rs
-RS: TV SUMADIJA = RTV.Šumadija.rs
-RS: BELLE AMI = TV.Belle.Amie.rs
-RS: IDJ TV = IDJTV.HD.rs
-RS: GRAND 1 = Grand.(RS).rs
-RS: NOVA SPORT = NOVA.S.HD.(RS).rs
-RS: PINK CRIME AND MYSETRY = Pink.Crime.&.Mystery.rs
-RS: PINK ROLL = Pink&Roll.rs
-RS: PINK WESTEREN = Pink.Western.rs
-MO: PINK FOLK 1 = Pink.Folk.rs
-MO: PINK SCFI&FANTASY = Pink.Sci-Fi.&.Fantasy.rs
-MO: SUPER KIDS = Pink.super.kids.rs
-RS: ZADRUGA LIVE = Zadruga.Live.1.(BIH).ba
-RS: ZADRUGA 2 = Zadruga.Live.2.(BIH).ba
-RS: ZADRUGA 3 = Zadruga.Live.3.(BIH).ba
-RS: ZADRUGA 4 = Zadruga.Live.4.(BIH).ba
-RS: CINESTAR TV = CineStar.TV.1.HD.(RS).rs
-RS: CINESTAR COMEDY = CineStar.TV.Comedy.&.Family.HD.rs
-RS: CRIME AND INVESTIGATION NETWORK = Crime.and.Investigation.rs
-RS: DISCOVERY ID = ID.rs
-RS: HISTORY H2 = History.2.rs
-RS: BBC EARHT = BBC.Earth.HD.(RS).rs
-RS: AXN ADRIA = AXN.rs
-MO: FREEДОМ = FREEДOM.(RS).rs
+|SRB| RTV NOVI PAZAR = RTV.Novi.Pazar.rs
+|SRB| IDJ TV = IDJTV.HD.rs
+|SRB| NOVA SPORT = NOVA.S.HD.(RS).rs
+|SRB| GRAND 2 TV = Grand.narodna.televizija.2.(RS).rs
+|SRB| KCN 2 = TV.K::CN.Music.2.rs
+|SRB| KCN 2 MUSIC = TV.K::CN.Music.2.rs
+|SRB| KCN 3 = TV.K::CN.Svet.Plus.3.rs
+|SRB| SOS = SOS.Kanal.Plus.rs
+|SRB| PALMA PLUS JAGODINA = Palma.plus.(RS).rs
+|SRB| PINK MEDIA BH = Pink.BH.rs
+|SRB| BALKANIKA MUSIC = Balkanika.(BIH).ba
+|SRB| SKYMUSIC SE = Skymusic.entertainment./SE.rs
+|SRB| X TOXIC FOLK = Toxic.Folk.rs
+|SRB| X TOXIC RAP = Toxic.Rap.hr
+|SRB| MUZZIK FLASHBACK = Flashback.hr
+|SRB| MUZZIK POPSTAR = Pop.Star.hr
+|SRB| MUZZIK ROCK&ROLL = Rock.and.Roll.hr
+|SRB| MUZZIK WORLD WIDE = World.Wide.Muzzik.hr
+|SRB| MUZZIK JEKA = Jeka.hr
+|SRB| MINI TV = MiniTV.hr
+|SRB| TV MOSTNET PROKUPLJE = TV.Mostnet.rs
+|SRB| TV KRAGULJEVAC = TV.Kragujevac.rs
+|SRB| CINEMA 1 = -
+|SP| ARENA SPORT HR = -
 
 # Bosnia
-BA: BHT = BHT.1.HD.ba
-BA: HAYAT FOLK = Hayat.Folk.Box.ba
-BA: HAYAT MUSIC = Hayat.Music.Box.ba
-BA: RTV LUKAVAC = TV.Lukavac.ba
-BA: RTV VOGOSCA = TV.Vogošća.HD.ba
-BA: O KANAL = O.Kanal.HD.ba
-BA: ARENA SPORT 5 PREMIER LIGA = Arena.Sport.5.rs
+|BH| HAYAT FOLK = Hayat.Folk.Box.ba
+|BH| HAYAT MUSIC = Hayat.Music.Box.ba
+|BH| RTV VOGOSCA = TV.Vogošća.HD.ba
+|BH| KANAL 6 = Kanal.6.ba
+|BH| NICKTOONS KIDS = Nicktoons.(BIH).ba
+|BH| RTV PODRINJE = -
 
 # Croatia
-HR: BANOVINA TV = RTV.Banovina.hr
-HR: OSJECKA TV = Osjeèka.TV.hr
-HR: OSJEČKA = Osjeèka.TV.hr
-HR: MREŽA TV = MrezaZG.hr
-HR: JUGOTON TC = Jugoton.hr
-HR: NICK JR. HRVATSKI = Nick.Jr.HR.hr
-HR: MINI TV = MiniTV.hr
-HR: MARIA VISION MEĐUGORJE = Maria.Vision.TV.ba
-MK: TV 1000 = TV1000.hr
+|CRO| BANOVINA = RTV.Banovina.hr
+|CRO| OSJECKA TV = Osjeèka.TV.hr
+|CRO| MINI TV = MiniTV.hr
+|CRO| EXTRA TV = Extra.TV.hr
+|CRO| KANAL RI = KanalRi.hr
+|CRO| VINKOVACKA TV = Plava.Vinkovacka.hr
+|CRO| ZDRAVA TV = Zdrava.TV-7.hr
+|CRO| GOODTIME = Good.Times.hr
+|CRO| BOOMERANG = Cartoonito.hr
+|CRO| SBTV SLAVONSKO BRODSKA TV = SBTV.hr
+|CRO| STV SLAVONIJA = Slavonska.TV.hr
+|CRO| MARIJA TV MEDJUGORJE = Maria.Vision.TV.ba
+|CRO| N1 HR = N1.HD.(HR)/(RS).rs
+|CRO| N1 TV = N1.HD.(HR)/(RS).rs
+|CRO| N1 HRVATSKA = N1.HD.(HR)/(RS).rs
+|CRO| N1 VATSKA = N1.HD.(HR)/(RS).rs
+|CRO| HIT TELEVIZIJA = -
 
 # Montenegro
-MNG: RTVCG 1 = TVCG.1.rs
-MNG: RTVCG 2 = TVCG.2.rs
-MO: RTCG 1 = TVCG.1.rs
-MO: RTCG 2 = TVCG.2.rs
-MNG: RTCG SAT = TVMNE.(RTCG.Sat.(RS)).rs
-MNG: CG PRVA = Prva.CG.rs
-MO: TV E = TV.e.(CG)/(RS).rs
+|MNE| RTCG SAT = TVMNE.(RTCG.Sat.(RS)).rs
+|MNE| RTCG PARLAMENTARNI = TVCG.3.rs
+|MNE| RTCG 3 PARLAMENTARNI = TVCG.3.rs
 
-# Wrong automatic matches
-SK: TV DOMA = -
+# Slovenia
+|SLOV| BOOMERANG = Cartoonito.hr
